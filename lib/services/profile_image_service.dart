@@ -1,9 +1,7 @@
-import 'dart:io';
-
 import 'package:firebase_storage/firebase_storage.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// Picks a profile image from the Android gallery and stores it under the
+/// Picks a profile image and stores it under the
 /// signed-in user's own Storage folder.
 class ProfileImageService {
   final ImagePicker _picker;
@@ -27,7 +25,20 @@ class ProfileImageService {
     final ref = _storage.ref(
       'profile_photos/$userId/avatar_${DateTime.now().millisecondsSinceEpoch}.$extension',
     );
-    await ref.putFile(File(image.path));
+    if (await image.length() >= 5 * 1024 * 1024) {
+      throw Exception('Choose an image smaller than 5 MB.');
+    }
+    await ref.putData(
+      await image.readAsBytes(),
+      SettableMetadata(
+        contentType:
+            image.mimeType ??
+            switch (extension.toLowerCase()) {
+              'jpg' || 'jpeg' => 'image/jpeg',
+              _ => 'image/${extension.toLowerCase()}',
+            },
+      ),
+    );
     return ref.getDownloadURL();
   }
 }

@@ -174,6 +174,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     await auth.updateProfile(updated);
 
     if (mounted) {
+      if (auth.errorMessage != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(auth.errorMessage!)),
+        );
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Profile updated successfully! ✨'),

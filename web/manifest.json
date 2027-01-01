@@ -1,12 +1,12 @@
 {
-    "name": "skill_loop",
-    "short_name": "skill_loop",
+    "name": "SkillLoop",
+    "short_name": "SkillLoop",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#6366F1",
+    "theme_color": "#6366F1",
+    "description": "Discover student mentors and exchange skills with peers.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

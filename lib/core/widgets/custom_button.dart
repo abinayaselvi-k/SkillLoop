@@ -89,12 +89,15 @@ class CustomButton extends StatelessWidget {
                         Icon(icon, size: 18, color: textColor),
                         const SizedBox(width: 8),
                       ],
-                      Text(
-                        text,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: textColor,
+                      Flexible(
+                        child: Text(
+                          text,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: textColor,
+                          ),
                         ),
                       ),
                     ],

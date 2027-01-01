@@ -21,7 +21,6 @@ class RecommendedListView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const SizedBox(height: 0),
         SkillLoopSectionTitle(
           title: 'Recommended for You',
           titleStyle: AppTextStyles.sectionTitle,

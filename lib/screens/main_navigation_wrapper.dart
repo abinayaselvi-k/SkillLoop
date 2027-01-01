@@ -35,8 +35,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
 
   @override
   Widget build(BuildContext context) {
-    final chat = context.watch<ChatProvider>();
-    final exchange = context.watch<ExchangeProvider>();
+    final unread = context.select<ChatProvider, int>((p) => p.unreadCount);
+    final pending = context.select<ExchangeProvider, int>(
+      (p) => p.pendingReceivedCount,
+    );
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -64,8 +66,8 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
       bottomNavigationBar: BottomNavBar(
         currentIndex: _currentIndex,
         onTap: _onTabSelected,
-        unreadChatsCount: chat.unreadCount,
-        pendingRequestsCount: exchange.pendingReceivedCount,
+        unreadChatsCount: unread,
+        pendingRequestsCount: pending,
       ),
     );
   }

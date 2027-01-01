@@ -1,0 +1,60 @@
+name: Publish SkillLoop
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.38.1'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze --no-pub
+      - run: flutter test --no-pub
+      - name: Build for repository hosting
+        env:
+          WEB_CONFIG: ${{ secrets.FIREBASE_WEB_JSON }}
+        run: |
+          set -eu
+          config="$RUNNER_TEMP/web.json"
+          trap 'rm -f "$config"' EXIT
+          printf '%s' "$WEB_CONFIG" > "$config"
+          jq -e '([.FIREBASE_API_KEY, .FIREBASE_APP_ID, .FIREBASE_AUTH_DOMAIN,
+            .FIREBASE_STORAGE_BUCKET, .FIREBASE_PROJECT_ID, .FIREBASE_MESSAGING_SENDER_ID]
+            | all(type == "string" and length > 0)) and
+            (.FIREBASE_APP_ID | contains(":web:")) and
+            (.FIREBASE_PROJECT_ID == "skill-loop-95ba4")' "$config" >/dev/null ||
+            { echo "Check FIREBASE_WEB_JSON"; exit 1; }
+          flutter build web --release --no-pub --base-href /SkillLoop/ --dart-define-from-file="$config"
+          test -s build/web/main.dart.js
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: build/web
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - id: publish
+        uses: actions/deploy-pages@v4

@@ -14,6 +14,7 @@ class AuthProvider extends ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
   StreamSubscription<UserProfile?>? _profileSub;
+  StreamSubscription<User?>? _authSub;
 
   // Fallback demo profile matching the initial wireframe greeting ("Hi, Abinaya! 👋")
   static final UserProfile demoCurrentUser = UserProfile(
@@ -50,7 +51,7 @@ class AuthProvider extends ChangeNotifier {
   String? get errorMessage => _errorMessage;
 
   void _initAuthListener() {
-    _authService.authStateChanges.listen((user) {
+    _authSub = _authService.authStateChanges.listen((user) {
       _firebaseUser = user;
       if (user != null) {
         _listenToProfile(user.uid);
@@ -142,6 +143,7 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> updateProfile(UserProfile updated) async {
+    _clearError();
     _setLoading(true);
     try {
       if (_firebaseUser != null) {
@@ -172,6 +174,7 @@ class AuthProvider extends ChangeNotifier {
 
   @override
   void dispose() {
+    _authSub?.cancel();
     _profileSub?.cancel();
     super.dispose();
   }

@@ -45,6 +45,9 @@ app.*.map.json
 /android/app/release
 
 # Local configuration and secrets
+/firebase.web.json
+/_report_work/
+/SkillLoop_Mini_Project_Report*.docx
 .env
 .env.*
 !.env.example

@@ -1,6 +1,7 @@
 export 'core/widgets/bottom_nav_bar.dart';
 export 'core/widgets/student_card.dart';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/constants/app_theme.dart';
@@ -15,8 +16,6 @@ import 'services/firebase_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Safely initialize Firebase if configuration files are available
   await FirebaseService.initialize();
 
   runApp(const SkillLoopApp());
@@ -40,21 +39,21 @@ class SkillLoopApp extends StatelessWidget {
         ChangeNotifierProxyProvider<AuthProvider, ExchangeProvider>(
           create: (_) => ExchangeProvider(),
           update: (_, auth, exchange) {
-            exchange?.updateUserId(auth.currentProfile.id);
+            exchange?.updateUserId(auth.firebaseUser?.uid);
             return exchange ?? ExchangeProvider();
           },
         ),
         ChangeNotifierProxyProvider<AuthProvider, ChatProvider>(
           create: (_) => ChatProvider(),
           update: (_, auth, chat) {
-            chat?.updateUserId(auth.currentProfile.id);
+            chat?.updateUserId(auth.firebaseUser?.uid);
             return chat ?? ChatProvider();
           },
         ),
         ChangeNotifierProxyProvider<AuthProvider, NotificationProvider>(
           create: (_) => NotificationProvider(),
           update: (_, auth, notif) {
-            notif?.updateUserId(auth.currentProfile.id);
+            notif?.updateUserId(auth.firebaseUser?.uid);
             return notif ?? NotificationProvider();
           },
         ),
@@ -63,11 +62,29 @@ class SkillLoopApp extends StatelessWidget {
         debugShowCheckedModeBanner: false,
         title: 'SkillLoop',
         theme: AppTheme.lightTheme,
-        initialRoute: AppRoutes.splash,
+        builder: kIsWeb ? _browserLayout : null,
+        onGenerateInitialRoutes: (_) => [
+          MaterialPageRoute<void>(
+            settings: const RouteSettings(name: AppRoutes.splash),
+            builder: AppRoutes.routes[AppRoutes.splash]!,
+          ),
+        ],
         routes: AppRoutes.routes,
       ),
     );
   }
+}
+
+Widget _browserLayout(BuildContext context, Widget? navigator) {
+  return ColoredBox(
+    color: const Color(0xffeef0f7),
+    child: Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 820),
+        child: navigator,
+      ),
+    ),
+  );
 }
 
 // Retain HomePage as backward-compatible alias to MainNavigationWrapper
