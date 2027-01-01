@@ -121,7 +121,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 CustomTextField(
                   controller: _fullNameController,
                   labelText: 'Full Name',
-                  hintText: 'e.g. Abinaya Sundar',
+                  hintText: 'e.g. Abinaya',
                   prefixIcon: Icons.person_outline_rounded,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
@@ -174,7 +174,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 CustomTextField(
                   controller: _collegeController,
                   labelText: 'College / University',
-                  hintText: 'e.g. PSG College of Technology',
+                  hintText: 'e.g. Thiyagarajar College of Engineering',
                   prefixIcon: Icons.school_outlined,
                   validator: (val) {
                     if (val == null || val.trim().isEmpty) {
